@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hondainden | Sahibinden Tarzı Premium Galeri</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --honda-red: #cc0000; --sa-blue: #48576a; --sa-yellow: #ffda00; --bg: #f4f4f4; --transition: all 0.3s ease; }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: #333; }
+
+        /* --- 1. LOADER --- */
+        #loader { position: fixed; inset: 0; background: #000; z-index: 10000; display: flex; align-items: center; justify-content: center; transition: 0.8s; }
+        .loader-content { color: white; font-size: 24px; font-weight: 900; letter-spacing: 5px; animation: flash 1s infinite; }
+        @keyframes flash { from { opacity: 0.3; } to { opacity: 1; } }
+
+        /* --- 2. SAHIBINDEN TARZI NAV --- */
+        nav { background: #fff; border-bottom: 2px solid var(--sa-yellow); padding: 10px 5%; display: flex; justify-content: space-between; align-items: center; position: fixed; width: 100%; top: 0; z-index: 5000; }
+        .logo-area { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+        .logo-box { background: var(--honda-red); color: white; padding: 5px 15px; font-weight: 900; border-radius: 4px; font-size: 20px; }
+        .nav-links { display: flex; gap: 20px; align-items: center; }
+        .nav-links a { text-decoration: none; color: var(--sa-blue); font-weight: 600; font-size: 13px; }
+        .reg-btn { background: #42b8d4; color: white !important; padding: 8px 15px; border-radius: 4px; }
+        .add-btn { background: #ffda00; color: #333 !important; padding: 8px 15px; border-radius: 4px; font-weight: 700; }
+
+        /* --- 3. ARAMA BAR --- */
+        .search-section { margin-top: 70px; background: #fff; padding: 20px 5%; border-bottom: 1px solid #ddd; }
+        .search-container { max-width: 1200px; margin: 0 auto; display: flex; gap: 10px; }
+        #searchInput { flex: 1; padding: 12px; border: 2px solid #ddd; border-radius: 4px; outline: none; }
+        #searchInput:focus { border-color: var(--sa-yellow); }
+
+        /* --- 4. ANA YAPI --- */
+        .main-container { display: flex; padding: 20px 5%; gap: 20px; }
+        .sidebar { width: 250px; background: white; padding: 20px; border-radius: 4px; border: 1px solid #ddd; height: fit-content; }
+        .sidebar h3 { font-size: 14px; margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        .filter-group { margin-bottom: 20px; }
+        .filter-group label { display: block; font-size: 12px; margin-bottom: 5px; font-weight: 700; }
+        .filter-group select, .filter-group input { width: 100%; padding: 8px; border: 1px solid #ccc; font-size: 12px; }
+
+        .content-area { flex: 1; }
+        .listing-header { background: white; padding: 15px; border-radius: 4px; margin-bottom: 15px; border: 1px solid #ddd; display: flex; justify-content: space-between; align-items: center; }
+
+        .ad-card { background: white; border: 1px solid #ddd; display: flex; margin-bottom: 10px; transition: var(--transition); cursor: pointer; border-radius: 4px; overflow: hidden; }
+        .ad-card:hover { background: #fffef0; border-color: var(--sa-yellow); }
+        .ad-img { width: 200px; height: 150px; object-fit: cover; }
+        .ad-details { flex: 1; padding: 15px; display: flex; flex-direction: column; justify-content: space-between; }
+        .ad-title { color: #003399; font-weight: 700; font-size: 16px; margin-bottom: 5px; }
+        .ad-info { font-size: 12px; color: #666; }
+        .ad-price { color: #cf1111; font-weight: 900; font-size: 18px; text-align: right; }
+
+        /* --- 5. MODALS --- */
+        #detail-view, #add-ad-modal { position: fixed; inset: 0; background: white; z-index: 9000; display: none; overflow-y: auto; padding: 40px 10%; }
+        .spec-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .spec-table td { padding: 12px; border: 1px solid #eee; font-size: 14px; }
+        .spec-table td:first-child { background: #f9f9f9; font-weight: 700; width: 30%; }
+
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 10001; display: none; align-items: center; justify-content: center; }
+        .modal-content { background: white; padding: 40px; border-radius: 8px; width: 400px; }
+        .modal-content input, .modal-content select { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #ddd; }
+
+        .config-section { background: #fff; padding: 40px 5%; margin-top: 40px; border-top: 4px solid var(--honda-red); }
+        .honda-btn { background: var(--honda-red); color: white; border: none; padding: 10px 20px; font-weight: 700; cursor: pointer; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+    <div id="loader"><div class="loader-content">HONDAINDEN</div></div>
+
+    <nav>
+        <div class="logo-area" onclick="location.reload()">
+            <div class="logo-box">HONDA</div>
+            <span style="font-weight:700; font-size:12px;">The Power of Dreams</span>
+        </div>
+        <div class="nav-links">
+            <a href="javascript:void(0)" class="add-btn" onclick="toggleAddAd()">+ İlan Ver</a>
+            <a href="#showroom">İlanlar</a>
+            <a href="#tasarla">Hesaplayıcı</a>
+            <span id="welcome" style="display:none; font-weight:900; color:var(--honda-red); font-size:12px;"></span>
+            <a href="javascript:void(0)" id="regBtn" class="reg-btn" onclick="toggleReg()">Ücretsiz Üye Ol</a>
+        </div>
+    </nav>
+
+    <div class="search-section">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Model veya ilan başlığı ara..." onkeyup="filterAds()">
+            <button class="honda-btn" onclick="filterAds()">ARA</button>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <h3>Detaylı Arama</h3>
+            <div class="filter-group">
+                <label>Model</label>
+                <select id="modelFilter" onchange="filterAds()">
+                    <option value="all">Tümü</option>
+                    <option value="Civic">Civic</option>
+                    <option value="TypeR">Type R</option>
+                    <option value="NSX">NSX</option>
+                    <option value="CRV">CR-V</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label>Fiyat Aralığı (TL)</label>
+                <input type="number" id="minPrice" placeholder="Min" onkeyup="filterAds()">
+                <input type="number" id="maxPrice" placeholder="Max" style="margin-top:5px;" onkeyup="filterAds()">
+            </div>
+            <div class="filter-group">
+                <label>Vites Tipi</label>
+                <input type="checkbox" class="vites-check" value="Otomatik" checked onclick="filterAds()"> Otomatik <br>
+                <input type="checkbox" class="vites-check" value="Manuel" checked onclick="filterAds()"> Manuel
+            </div>
+            <button class="honda-btn" style="width:100%; font-size:12px;" onclick="filterAds()">FİLTRELE</button>
+        </aside>
+
+        <main class="content-area" id="showroom">
+            <div class="listing-header">
+                <span style="font-weight:700; font-size:14px;">Honda İlanları</span>
+                <span id="resultCount" style="font-size:12px; color:#666;">3 sonuç bulundu.</span>
+            </div>
+
+            <div id="adContainer">
+                <div class="ad-card" data-model="TypeR" data-price="2650000" data-vites="Otomatik" onclick="openSpec('CIVIC TYPE R', '2.650.000', '329 HP', '5.4 sn', 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?q=80&w=1000')">
+                    <img src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?q=80&w=1000" class="ad-img">
+                    <div class="ad-details">
+                        <div>
+                            <div class="ad-title">2026 Honda Civic Type R - Pistlerin Efendisi Hatasız</div>
+                            <div class="ad-info">Honda Showroom | 0 KM | Kırmızı | 2.0 VTEC | Otomatik</div>
+                        </div>
+                        <div class="ad-price">2.650.000 TL</div>
+                    </div>
+                </div>
+
+                <div class="ad-card" data-model="NSX" data-price="15500000" data-vites="Otomatik" onclick="openSpec('HONDA NSX', '15.500.000', '581 HP', '2.9 sn', 'https://images.unsplash.com/photo-1590362891175-3794ec1693af?q=80&w=1000')">
+                    <img src="https://images.unsplash.com/photo-1590362891175-3794ec1693af?q=80&w=1000" class="ad-img">
+                    <div class="ad-details">
+                        <div>
+                            <div class="ad-title">Honda NSX Hybrid - Koleksiyonluk Süper Spor</div>
+                            <div class="ad-info">Honda Showroom | 0 KM | Metalik Gri | V6 Hybrid | Otomatik</div>
+                        </div>
+                        <div class="ad-price">15.500.000 TL</div>
+                    </div>
+                </div>
+
+                <div class="ad-card" data-model="Civic" data-price="1450000" data-vites="Manuel" onclick="openSpec('CIVIC SEDAN', '1.450.000', '182 HP', '8.1 sn', 'https://images.unsplash.com/photo-1594502184342-2e12f877aa73?q=80&w=1000')">
+                    <img src="https://images.unsplash.com/photo-1594502184342-2e12f877aa73?q=80&w=1000" class="ad-img">
+                    <div class="ad-details">
+                        <div>
+                            <div class="ad-title">Sıfır Liste Fiyatına 2026 Honda Civic Executive+</div>
+                            <div class="ad-info">Honda Showroom | 0 KM | Beyaz | 1.5 VTEC Turbo | Manuel</div>
+                        </div>
+                        <div class="ad-price">1.450.000 TL</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="add-ad-modal">
+        <span style="float:right; cursor:pointer; font-size:40px;" onclick="toggleAddAd()">×</span>
+        <h1 style="margin-bottom:30px;">Yeni İlan Oluştur</h1>
+        <div class="modal-content" style="width:100%; max-width:600px; margin:0 auto; box-shadow:none;">
+            <input type="text" id="newTitle" placeholder="İlan Başlığı (Örn: Hatasız Honda)">
+            <select id="newModel">
+                <option value="Civic">Civic</option>
+                <option value="TypeR">Type R</option>
+                <option value="NSX">NSX</option>
+                <option value="CRV">CR-V</option>
+            </select>
+            <input type="number" id="newPrice" placeholder="Fiyat (TL)">
+            <select id="newVites">
+                <option value="Otomatik">Otomatik</option>
+                <option value="Manuel">Manuel</option>
+            </select>
+            <input type="text" id="newImg" placeholder="Resim Linki (Unsplash vb.)">
+            <button class="honda-btn" style="width:100%; padding:15px;" onclick="addNewAd()">İLAN YAYINLA</button>
+        </div>
+    </div>
+
+    <section id="tasarla" class="config-section">
+        <h2 style="text-align:center; margin-bottom:30px;">Anlık Fiyat Hesapla</h2>
+        <div style="max-width:800px; margin:0 auto; display:flex; gap:30px; background:#f9f9f9; padding:30px; border-radius:10px;">
+            <div style="flex:1">
+                <label style="font-size:12px; font-weight:700;">Model Seçin</label>
+                <select id="calcModel" onchange="runCalc()" style="width:100%; padding:15px; margin-top:5px;">
+                    <option value="1450000">Civic Sedan</option>
+                    <option value="2650000">Civic Type R</option>
+                </select>
+                <label style="font-size:12px; font-weight:700; display:block; margin-top:15px;">Ekstra Donanım</label>
+                <select id="calcPack" onchange="runCalc()" style="width:100%; padding:15px; margin-top:5px;">
+                    <option value="0">Standart</option>
+                    <option value="85000">Executive Paket (+85.000 TL)</option>
+                </select>
+            </div>
+            <div style="flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; border-left:1px solid #ddd;">
+                <p style="font-size:14px;">Toplam Tutar</p>
+                <h3 id="resPrice" style="font-size:32px; color:var(--honda-red);">1.450.000 TL</h3>
+                <button class="honda-btn" style="margin-top:15px;" onclick="toggleReg()">İLAN VER / SATIN AL</button>
+            </div>
+        </div>
+    </section>
+
+    <div id="detail-view">
+        <span style="float:right; cursor:pointer; font-size:40px;" onclick="closeSpec()">×</span>
+        <h1 id="specTitle">MODEL</h1>
+        <div style="display:flex; gap:40px; margin-top:30px;">
+            <img id="specImg" src="" style="width:50%; border-radius:8px;">
+            <div style="flex:1">
+                <div style="background:var(--sa-yellow); padding:15px; font-weight:900; margin-bottom:10px;">İLAN DETAYLARI</div>
+                <table class="spec-table">
+                    <tr><td>Fiyat</td><td id="specPrice" style="color:red; font-weight:900;">-</td></tr>
+                    <tr><td>Motor Gücü</td><td id="specHp">-</td></tr>
+                    <tr><td>0-100 Hızlanma</td><td id="spec0100">-</td></tr>
+                    <tr><td>Kilometre</td><td>0 KM (Sıfır)</td></tr>
+                    <tr><td>Kimden</td><td>Yetkili Galeri</td></tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="regModal">
+        <div class="modal-content">
+            <h3 style="margin-bottom:20px;">Üye Girişi / Kayıt</h3>
+            <input type="text" id="uName" placeholder="Adınız Soyadınız">
+            <input type="email" placeholder="E-posta">
+            <button class="honda-btn" style="width:100%;" onclick="doReg()">GİRİŞ YAP</button>
+            <p style="text-align:center; margin-top:15px; font-size:12px; cursor:pointer;" onclick="toggleReg()">Kapat</p>
+        </div>
+    </div>
+
+    <footer>HONDAINDEN &copy; 2026 - Türkiye'nin En Hızlı Showroom'u</footer>
+
+    <script>
+        // 1. Loader
+        window.onload = () => setTimeout(() => document.getElementById('loader').style.display = 'none', 1000);
+
+        // 2. İlan Detay Sistemi
+        function openSpec(title, price, hp, zero100, img) {
+            document.getElementById('specTitle').innerText = title;
+            document.getElementById('specPrice').innerText = price + " TL";
+            document.getElementById('specHp').innerText = hp;
+            document.getElementById('spec0100').innerText = zero100;
+            document.getElementById('specImg').src = img;
+            document.getElementById('detail-view').style.display = 'block';
+            document.body.style.overflow = 'hidden';
+        }
+        function closeSpec() {
+            document.getElementById('detail-view').style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+
+        // 3. Kayıt
+        function toggleReg() {
+            const m = document.getElementById('regModal');
+            m.style.display = (m.style.display === 'flex') ? 'none' : 'flex';
+        }
+        function doReg() {
+            const name = document.getElementById('uName').value;
+            if(name) {
+                document.getElementById('regBtn').style.display = 'none';
+                document.getElementById('welcome').style.display = 'block';
+                document.getElementById('welcome').innerText = "HOS GELDİN: " + name.toUpperCase();
+                toggleReg();
+                alert("Başarıyla giriş yapıldı!");
+            }
+        }
+
+        // 4. Konfigüratör
+        function runCalc() {
+            const m = parseInt(document.getElementById('calcModel').value);
+            const p = parseInt(document.getElementById('calcPack').value);
+            document.getElementById('resPrice').innerText = (m + p).toLocaleString('tr-TR') + " TL";
+        }
+
+        // --- YENİ ÖZELLİKLER ---
+
+        // İlan Ekleme Penceresi
+        function toggleAddAd() {
+            const m = document.getElementById('add-ad-modal');
+            m.style.display = (m.style.display === 'block') ? 'none' : 'block';
+        }
+
+        // İlan Ekleme Fonksiyonu
+        function addNewAd() {
+            const title = document.getElementById('newTitle').value;
+            const model = document.getElementById('newModel').value;
+            const price = document.getElementById('newPrice').value;
+            const vites = document.getElementById('newVites').value;
+            const img = document.getElementById('newImg').value || 'https://via.placeholder.com/200x150?text=Honda';
+
+            if(!title || !price) { alert("Lütfen başlık ve fiyat girin!"); return; }
+
+            const container = document.getElementById('adContainer');
+            const newCard = document.createElement('div');
+            newCard.className = 'ad-card';
+            newCard.setAttribute('data-model', model);
+            newCard.setAttribute('data-price', price);
+            newCard.setAttribute('data-vites', vites);
+            
+            // Tıklandığında detay açma olayını ata
+            newCard.onclick = () => openSpec(title, parseInt(price).toLocaleString('tr-TR'), 'Bilinmiyor', 'N/A', img);
+
+            newCard.innerHTML = `
+                <img src="${img}" class="ad-img">
+                <div class="ad-details">
+                    <div>
+                        <div class="ad-title">${title}</div>
+                        <div class="ad-info">Özel İlan | Sahibinden | ${model} | ${vites}</div>
+                    </div>
+                    <div class="ad-price">${parseInt(price).toLocaleString('tr-TR')} TL</div>
+                </div>
+            `;
+
+            container.prepend(newCard); // En üste ekle
+            toggleAddAd();
+            filterAds(); // Listeyi güncelle
+            alert("İlanınız yayına alındı!");
+        }
+
+        // Arama ve Filtreleme Fonksiyonu
+        function filterAds() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            const modelFilter = document.getElementById('modelFilter').value;
+            const min = parseInt(document.getElementById('minPrice').value) || 0;
+            const max = parseInt(document.getElementById('maxPrice').value) || Infinity;
+            
+            // Seçili vitesleri al
+            const selectedVites = Array.from(document.querySelectorAll('.vites-check:checked')).map(cb => cb.value);
+
+            const cards = document.querySelectorAll('.ad-card');
+            let visibleCount = 0;
+
+            cards.forEach(card => {
+                const title = card.querySelector('.ad-title').innerText.toLowerCase();
+                const model = card.getAttribute('data-model');
+                const price = parseInt(card.getAttribute('data-price'));
+                const vites = card.getAttribute('data-vites');
+
+                const matchesSearch = title.includes(query);
+                const matchesModel = (modelFilter === 'all' || model === modelFilter);
+                const matchesPrice = (price >= min && price <= max);
+                const matchesVites = selectedVites.includes(vites);
+
+                if(matchesSearch && matchesModel && matchesPrice && matchesVites) {
+                    card.style.display = 'flex';
+                    visibleCount++;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            document.getElementById('resultCount').innerText = visibleCount + " sonuç bulundu.";
+        }
+    </script>
+</body>
+</html>
